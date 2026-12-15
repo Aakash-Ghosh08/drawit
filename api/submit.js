@@ -12,8 +12,8 @@ export default async function handler(req, res) {
     typeof pid !== 'string' || !/^[\w-]{8,64}$/.test(pid)
   ) return res.status(400).json({ error: 'bad input' });
 
-  // one submission per player per day (any mode); idempotent re-calls return stored result
-  const subKey = `sub:${date}:${pid}`;
+  // one submission per player per day PER MODE; idempotent re-calls return the stored score
+  const subKey = `sub:${date}:${mode}:${pid}`;
   let sub = { mode, score };
   const fresh = await redis.set(subKey, sub, { nx: true, ex: TTL });
   if (fresh) {
@@ -24,10 +24,10 @@ export default async function handler(req, res) {
     sub = (await redis.get(subKey)) || sub;
   }
 
-  const h = (await redis.hgetall(`hist:${date}:${sub.mode}`)) || {};
+  const h = (await redis.hgetall(`hist:${date}:${mode}`)) || {};
   const counts = Array(101).fill(0);
   for (const [k, v] of Object.entries(h)) counts[Number(k)] = Number(v);
 
   res.setHeader('Cache-Control', 'no-store');
-  res.status(200).json({ mode: sub.mode, score: sub.score, counts });
+  res.status(200).json({ mode, score: sub.score, counts });
 }

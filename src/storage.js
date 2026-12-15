@@ -6,7 +6,16 @@ const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catc
 export const todayKey = (d = new Date()) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-export const loadStats = () => get(STATS, { history: {} });
+// old shape: history[date] = { mode, score, ... }  ->  new: history[date] = { easy: {...}, hard: {...} }
+function migrate(s) {
+  const history = {};
+  for (const [d, e] of Object.entries(s.history || {})) {
+    history[d] = e && e.score != null && e.mode ? { [e.mode]: e } : e;
+  }
+  return { ...s, history };
+}
+
+export const loadStats = () => migrate(get(STATS, { history: {} }));
 export const saveStats = s => set(STATS, s);
 
 export const readInProgress = () => get(IP, null);
@@ -33,24 +42,32 @@ export function percentile(counts, score) {
 const utc = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
 const diff = (a, b) => Math.round((utc(b) - utc(a)) / 864e5);
 const avg = a => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : '–');
+const MODES = ['easy', 'hard'];
 
 export function summarize(history) {
-  const days = Object.keys(history).filter(d => history[d].score != null).sort();
+  const played = d => MODES.some(m => history[d]?.[m]?.score != null);
+  const days = Object.keys(history).filter(played).sort();
+
+  // streak = consecutive days with at least one daily played
   let run = 0, maxStreak = 0, prev = null;
   for (const d of days) { run = prev && diff(prev, d) === 1 ? run + 1 : 1; maxStreak = Math.max(maxStreak, run); prev = d; }
   const today = todayKey();
   const streak = prev && (prev === today || diff(prev, today) === 1) ? run : 0;
 
+  const all = days.flatMap(d =>
+    MODES.filter(m => history[d][m]?.score != null).map(m => ({ ...history[d][m], date: d, mode: m }))
+  );
+
   const modes = {};
-  for (const m of ['easy', 'hard']) {
-    const e = days.map(d => history[d]).filter(x => x.mode === m);
+  for (const m of MODES) {
+    const e = all.filter(x => x.mode === m);
     const pcts = e.map(x => x.pct).filter(p => p != null);
     modes[m] = { played: e.length, avg: avg(e.map(x => x.score)), best: e.length ? Math.max(...e.map(x => x.score)) : '–', avgPct: avg(pcts) };
   }
   return {
-    played: days.length,
-    avg: avg(days.map(d => history[d].score)),
+    played: all.length,
+    avg: avg(all.map(x => x.score)),
     streak, maxStreak, modes,
-    recent: days.slice(-7).reverse().map(d => ({ date: d, ...history[d] })),
+    recent: all.slice(-7).reverse(),
   };
 }

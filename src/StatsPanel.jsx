@@ -23,7 +23,7 @@ export default function StatsPanel({ history }) {
       {s.recent.length > 0 && (
         <div className="recent">
           {s.recent.map(r => (
-            <div key={r.date} className="recent-item" title={`${r.date} · ${r.word} · ${r.mode}`}>
+            <div key={`${r.date}-${r.mode}`} className="recent-item" title={`${r.date} · ${r.word} · ${r.mode}`}>
               {r.thumb && <img src={r.thumb} alt={r.word} />}
               <span>{r.score}</span>
             </div>
