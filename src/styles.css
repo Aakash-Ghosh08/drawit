@@ -57,3 +57,28 @@ footer { margin-top: auto; padding-top: 16px; }
 .streak b { font-weight: 800; }
 .streak span { color: var(--muted); font-size: 13px; }
 .streak.risk { border-color: var(--accent); background: #fff4f1; }
+.tabs { display: flex; justify-content: center; gap: 2px; border-bottom: none; margin-top: 4px }
+.tab { background: transparent; color: var(--muted); border: 0; border-radius: 99px; padding: 4px 12px; font-size: 12px; font-weight: 400; opacity: 0.7;}
+.tab:hover { opacity: 1; }
+.tab.on { background: var(--line); color: var(--fg); font-weight: 500; opacity: 1; }
+.trend { width: 100%; height: auto; display: block; }
+.trend .grid { stroke: var(--line); stroke-width: 1; }
+.trend text { font-size: 10px; fill: var(--muted); }
+.trend .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.trend .line.easy { stroke: var(--accent); }
+.trend .line.hard { stroke: var(--fg); }
+.trend .dot.easy { fill: var(--accent); }
+.trend .dot.hard { fill: var(--fg); }
+.legend { display: flex; justify-content: center; gap: 14px; font-size: 12px; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+.legend i.easy { background: var(--accent); }
+.legend i.hard { background: var(--fg); }
+.stats-actions { display: flex; justify-content: center; margin-top: 10px; }
+.stats-actions button { padding: 6px 14px; font-size: 14px; }
+.trend-wrap { position: relative; }
+.trend .hit { fill: transparent; cursor: pointer; }
+.trend .dot { pointer-events: none; transition: r 0.1s; }
+.tip { position: absolute; transform: translate(-50%, calc(-100% - 9px)); pointer-events: none; background: #fff; color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; font-size: 13px; white-space: nowrap; display: flex; flex-direction: column; align-items: center; line-height: 1.3; box-shadow: 0 1px 4px #0000000f; }
+.tip b { font-size: 15px; font-weight: 600; }
+.tip span { text-transform: capitalize; color: var(--muted); font-size: 12px; }
+.tip small { font-size: 12px; color: var(--muted); }

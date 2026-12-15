@@ -69,5 +69,8 @@ export function summarize(history) {
     avg: avg(all.map(x => x.score)),
     streak, maxStreak, modes,
     recent: all.slice(-7).reverse(),
+    recentByMode: Object.fromEntries(
+      MODES.map(m => [m, all.filter(x => x.mode === m).slice(-7).reverse()])
+    ),
   };
 }
